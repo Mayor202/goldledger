@@ -196,12 +196,17 @@ export function renderInsights(monthKey, today = new Date()) {
       ));
     }
     if (result.weekendVsWeekday) {
-      const { weekendAverage, weekdayAverage } = result.weekendVsWeekday;
+      const { weekendAverage, weekdayAverage, weekendSpend, weekdaySpend } = result.weekendVsWeekday;
+      const weekdayWeekendDetail = weekendSpend === 0
+        ? "No weekend expenses recorded this month. Averages are per calendar day."
+        : weekdaySpend === 0
+          ? "No weekday expenses recorded this month. Averages are per calendar day."
+          : "Average per calendar day · weekend first, then weekday";
       habits.append(makeHabitCard(
         "calendar-range",
         "Weekend vs weekday average",
         `${formatMoney(weekendAverage, settings.currency)} / ${formatMoney(weekdayAverage, settings.currency)}`,
-        "Average per calendar day · weekend first, then weekday",
+        weekdayWeekendDetail,
       ));
     }
     if (habits.children.length === 0) {

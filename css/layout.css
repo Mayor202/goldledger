@@ -1,4 +1,21 @@
 /* Keep navigation on the left and page content on the right on larger screens. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-darker-navy);
+  background: var(--color-light-gold);
+  border-radius: 0.6rem;
+  font-weight: 800;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;

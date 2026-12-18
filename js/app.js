@@ -11,13 +11,6 @@ import { refreshSettingsForm } from "./settings.js";
 import { renderInsights } from "./insights-ui.js";
 import { checkStorageAvailability, loadData, saveData } from "./storage.js";
 
-// Temporary testing access: this line is for testing only.
-window.store = store;
-// Testing access only: expose report calculations in the browser console.
-window.reports = reports;
-// Temporary testing access for the pure filter helper.
-window.filterTransactions = filterTransactions;
-
 // Start with a fresh copy so changing filters never edits the defaults.
 let currentFilters = { ...DEFAULT_FILTERS };
 let searchDebounce;

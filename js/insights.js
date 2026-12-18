@@ -228,10 +228,12 @@ export function analyzeSmartInsights(transactions, monthKey, today = new Date(),
     if (weekday === 0 || weekday === 6) weekendSpend += amount;
     else weekdaySpend += amount;
   });
-  const weekendVsWeekday = weekendDays && weekdayDays
+  const weekendVsWeekday = dailyTotals.size > 0 && weekendDays && weekdayDays
     ? {
       weekendAverage: roundMoney(weekendSpend / weekendDays),
       weekdayAverage: roundMoney(weekdaySpend / weekdayDays),
+      weekendSpend: roundMoney(weekendSpend),
+      weekdaySpend: roundMoney(weekdaySpend),
       weekendDays,
       weekdayDays,
     }

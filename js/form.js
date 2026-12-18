@@ -15,6 +15,10 @@ const deleteError = document.querySelector("#delete-error");
 let currentType = "expense";
 let editingId = null;
 let deletingId = null;
+let transactionReturnTarget = null;
+let deleteReturnTarget = null;
+let focusAfterTransactionClose = false;
+let focusAfterDeleteClose = false;
 
 // Match the amount-field symbol to the saved display currency.
 function updateCurrencySymbol() {
@@ -71,6 +75,7 @@ function clearFormError() {
 }
 
 function showTransactionDialog() {
+  transactionReturnTarget = document.activeElement;
   transactionDialog.showModal();
   // Wait until the dialog is visible before moving keyboard focus into it.
   requestAnimationFrame(() => amountInput.focus());
@@ -131,6 +136,7 @@ transactionForm.addEventListener("submit", (event) => {
     return;
   }
 
+  focusAfterTransactionClose = true;
   transactionDialog.close();
 });
 
@@ -142,11 +148,17 @@ document.querySelectorAll("[data-close-transaction]").forEach((button) => {
 transactionDialog.addEventListener("close", () => {
   editingId = null;
   clearFormError();
+  if (focusAfterTransactionClose) {
+    focusAfterTransactionClose = false;
+    focusStableElement(transactionReturnTarget);
+  }
+  transactionReturnTarget = null;
 });
 
 // Open a separate confirmation step; the data is removed only after Delete is clicked.
 export function confirmDelete(id) {
   deletingId = id;
+  deleteReturnTarget = document.activeElement;
   deleteError.textContent = "";
   deleteDialog.showModal();
 }
@@ -167,10 +179,33 @@ document.querySelector("[data-confirm-delete]").addEventListener("click", () => 
     return;
   }
 
+  focusAfterDeleteClose = true;
   deleteDialog.close();
 });
 
 deleteDialog.addEventListener("close", () => {
   deletingId = null;
   deleteError.textContent = "";
+  if (focusAfterDeleteClose) {
+    focusAfterDeleteClose = false;
+    focusStableElement(deleteReturnTarget);
+  }
+  deleteReturnTarget = null;
 });
+
+// After saving or deleting, focus a control that survived the list redraw.
+function focusStableElement(preferredTarget) {
+  const isVisibleTarget = preferredTarget
+    && preferredTarget.isConnected
+    && !preferredTarget.disabled
+    && preferredTarget.getClientRects().length > 0;
+  if (isVisibleTarget) {
+    preferredTarget.focus();
+    return;
+  }
+
+  const activeHeading = document.querySelector(".view.active h1");
+  if (activeHeading) {
+    activeHeading.focus();
+  }
+}

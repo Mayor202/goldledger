@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="GoldLedger personal expense tracker">
+  <meta name="theme-color" content="#0B1F3A">
   <title>GoldLedger</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,6 +18,7 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <aside class="storage-notice" id="storage-notice" role="status" aria-live="polite" hidden>
     <span id="storage-notice-message"></span>
     <button class="storage-notice-dismiss" id="storage-notice-dismiss" type="button" aria-label="Dismiss storage notice">×</button>
@@ -36,7 +39,7 @@
       <header class="dashboard-welcome">
         <div>
           <p class="dashboard-greeting">Welcome back<span id="dashboard-user-name"></span></p>
-          <h1 id="dashboard-heading">Your money at a glance</h1>
+          <h1 id="dashboard-heading" tabindex="-1">Your money at a glance</h1>
         </div>
         <p class="dashboard-today" id="dashboard-today"></p>
       </header>
@@ -82,7 +85,7 @@
     <section class="view" id="view-transactions" aria-labelledby="transactions-heading">
       <div class="transactions-heading">
         <div>
-          <h1 id="transactions-heading">Transactions</h1>
+          <h1 id="transactions-heading" tabindex="-1">Transactions</h1>
           <p>Keep track of the money coming in and going out.</p>
         </div>
         <button class="button button-primary" id="add-transaction-button" type="button">
@@ -210,6 +213,18 @@
           <div class="chart-wrap trend-chart-wrap">
             <canvas id="trend-chart" aria-label="Grouped bar chart comparing income and expenses across six months"></canvas>
           </div>
+          <details class="chart-data-details">
+            <summary>View chart data as a table</summary>
+            <div class="chart-data-table-wrap">
+              <table class="chart-data-table">
+                <caption>Income and expenses by month</caption>
+                <thead>
+                  <tr><th scope="col">Month</th><th scope="col">Income</th><th scope="col">Expenses</th></tr>
+                </thead>
+                <tbody id="trend-chart-data"></tbody>
+              </table>
+            </div>
+          </details>
         </section>
       </div>
     </section>

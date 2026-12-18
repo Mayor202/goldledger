@@ -22,9 +22,9 @@
 }
 
 .storage-notice-dismiss {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   color: var(--color-gold);
   background: transparent;
   border: 0;
@@ -95,7 +95,7 @@
 }
 
 .button-danger {
-  color: #fff;
+  color: var(--color-darker-navy);
   background: var(--color-expense);
 }
 
@@ -235,7 +235,7 @@
   padding: 2rem 1rem;
 }
 
-@media (min-width: 768px) and (max-width: 1180px) {
+@media (min-width: 768px) and (max-width: 1350px) {
   .transaction-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -345,9 +345,9 @@
 
 .row-action,
 .icon-button {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   color: var(--color-muted);
   background: transparent;
   border-color: transparent;
@@ -776,9 +776,9 @@
 
 .month-arrow {
   display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   place-items: center;
   color: var(--color-gold);
   background: rgb(212 175 55 / 9%);
@@ -950,6 +950,55 @@
 
 .trend-chart-wrap {
   height: 280px;
+}
+
+.chart-data-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.chart-data-details summary {
+  min-height: 44px;
+  padding: 0.65rem 0.15rem;
+  color: var(--color-light-gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chart-data-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.chart-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.chart-data-table caption {
+  padding: 0.4rem 0;
+  color: var(--color-muted);
+  text-align: left;
+}
+
+.chart-data-table th,
+.chart-data-table td {
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chart-data-table th {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.chart-data-table td {
+  color: var(--color-muted);
+  text-align: right;
 }
 
 .category-breakdown-list {
@@ -1152,7 +1201,9 @@
 }
 
 .button-danger:disabled {
-  opacity: 0.45;
+  color: var(--color-darker-navy);
+  background: var(--color-expense);
+  border: 1px dashed var(--color-darker-navy);
   cursor: not-allowed;
   transform: none;
 }
@@ -1490,6 +1541,7 @@
 @media (max-width: 560px) {
   .transactions-heading {
     align-items: flex-start;
+    flex-direction: column;
   }
 
   .transactions-heading .button {
@@ -1523,9 +1575,9 @@
   }
 
   .row-action {
-    width: 38px;
-    height: 40px;
-    flex-basis: 38px;
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
   }
 
   .app-dialog {

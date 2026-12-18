@@ -380,6 +380,26 @@ export function renderReports(monthKey) {
     ? formatMoney(biggestCategory.total, settings.currency)
     : "No expenses recorded";
 
+  // This table exposes the bar-chart values as plain text for screen-reader users.
+  const trendTableBody = document.querySelector("#trend-chart-data");
+  trendTableBody.replaceChildren();
+  trend.forEach((monthData) => {
+    const [trendYear, trendMonth] = monthData.monthKey.split("-").map(Number);
+    const row = document.createElement("tr");
+    const monthCell = document.createElement("th");
+    monthCell.scope = "row";
+    monthCell.textContent = new Intl.DateTimeFormat(undefined, {
+      month: "long",
+      year: "numeric",
+    }).format(new Date(trendYear, trendMonth - 1, 1));
+    const incomeCell = document.createElement("td");
+    incomeCell.textContent = formatMoney(monthData.income, settings.currency);
+    const expenseCell = document.createElement("td");
+    expenseCell.textContent = formatMoney(monthData.expenses, settings.currency);
+    row.append(monthCell, incomeCell, expenseCell);
+    trendTableBody.append(row);
+  });
+
   const breakdownList = document.querySelector("#category-breakdown-list");
   breakdownList.replaceChildren();
   breakdown.forEach((category) => {

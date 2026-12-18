@@ -1,14 +1,14 @@
 // Settings page interactions use the existing store and localStorage keys.
-import { MAX_AMOUNT, MAX_IMPORT_BYTES, MAX_TRANSACTIONS, STORAGE_KEYS, SUPPORTED_CURRENCIES } from "./constants.js";
+import { MAX_AMOUNT, STORAGE_KEYS, SUPPORTED_CURRENCIES } from "./constants.js";
 import {
   clearAllData,
   getSettings,
   getTransactions,
   replaceAllData,
-  sanitizeTransactionRecords,
   updateSettings,
 } from "./store.js";
 import { saveData } from "./storage.js";
+import { prepareBackupImport, validateImportFileSize } from "./validation.js";
 
 const supportedCurrencies = new Set(SUPPORTED_CURRENCIES);
 const profileForm = document.querySelector("#profile-settings-form");
@@ -113,63 +113,30 @@ document.querySelector("#export-backup-button").addEventListener("click", () => 
 
 document.querySelector("#import-backup-button").addEventListener("click", () => backupFileInput.click());
 
-// Reject unsupported or incomplete backups before asking to replace anything.
-function validateBackup(backup) {
-  if (!backup || typeof backup !== "object" || Array.isArray(backup)
-    || backup.application !== "GoldLedger" || backup.backupVersion !== 1
-    || typeof backup.exportedAt !== "string" || Number.isNaN(Date.parse(backup.exportedAt))
-    || !Array.isArray(backup.transactions)
-    || !backup.settings || typeof backup.settings !== "object" || Array.isArray(backup.settings)) {
-    return "This file is not a supported GoldLedger backup.";
-  }
-
-  if (backup.transactions.length > MAX_TRANSACTIONS) {
-    return `This backup contains more than the ${MAX_TRANSACTIONS.toLocaleString()} transaction limit.`;
-  }
-
-  if (typeof backup.settings.userName !== "string"
-    || !supportedCurrencies.has(backup.settings.currency)
-    || (backup.settings.monthlyBudget !== undefined && backup.settings.monthlyBudget !== null
-      && (typeof backup.settings.monthlyBudget !== "number" || !Number.isFinite(backup.settings.monthlyBudget)
-        || backup.settings.monthlyBudget < 0 || backup.settings.monthlyBudget > MAX_AMOUNT))) {
-    return "The backup contains unsupported profile or currency settings.";
-  }
-  return "";
-}
-
 backupFileInput.addEventListener("change", async () => {
   const [file] = backupFileInput.files;
   backupFileInput.value = "";
   if (!file) {
     return;
   }
-  if (file.size > MAX_IMPORT_BYTES) {
-    showNotice("This file is too large to import (maximum 5 MB)", "error");
+  const fileSizeCheck = validateImportFileSize(file.size);
+  if (!fileSizeCheck.ok) {
+    showNotice(fileSizeCheck.error, "error");
     return;
   }
 
   try {
     const backup = JSON.parse(await file.text());
-    const validationError = validateBackup(backup);
-    if (validationError) {
-      showNotice(validationError, "error");
+    const prepared = prepareBackupImport(backup);
+    if (!prepared.ok) {
+      showNotice(prepared.error, "error");
       return;
     }
 
-    const cleaned = sanitizeTransactionRecords(backup.transactions);
-    if (backup.transactions.length > 0 && cleaned.transactions.length === 0) {
-      showNotice(`No valid records to import (0 imported, ${cleaned.skipped} skipped); your existing data was not changed.`, "error");
-      return;
-    }
-
-    pendingBackup = {
-      transactions: cleaned.transactions,
-      settings: backup.settings,
-      skipped: cleaned.skipped,
-    };
+    pendingBackup = prepared;
     restoreError.textContent = "";
     document.querySelector("#restore-summary").textContent =
-      `${cleaned.transactions.length} transaction(s) are ready to import; ${cleaned.skipped} invalid record(s) will be skipped.`;
+      `${prepared.imported} transaction(s) are ready to import; ${prepared.skipped} invalid record(s) will be skipped.`;
     restoreDialog.showModal();
   } catch (error) {
     console.warn("GoldLedger backup import failed.", error);
@@ -194,7 +161,7 @@ document.querySelector("[data-confirm-restore]").addEventListener("click", () =>
     return;
   }
 
-  const importedCount = pendingBackup.transactions.length;
+  const importedCount = pendingBackup.imported;
   const skippedCount = pendingBackup.skipped;
   refreshSettingsForm();
   pendingBackup = null;
