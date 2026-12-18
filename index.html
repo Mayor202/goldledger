@@ -50,7 +50,10 @@
         <article class="summary-card balance-card">
           <div class="summary-card-heading">
             <span class="summary-icon"><i data-lucide="wallet" aria-hidden="true"></i></span>
-            <span class="summary-label">Total balance</span>
+            <span class="summary-label">Available balance</span>
+            <button class="balance-visibility-toggle" id="balance-visibility-toggle" type="button" aria-label="Hide balances" aria-pressed="true" title="Hide balances">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
           </div>
           <p class="summary-amount" id="dashboard-balance" aria-live="polite">—</p>
           <p class="summary-caption">All time</p>

@@ -648,6 +648,45 @@
   font-weight: 700;
 }
 
+.balance-visibility-toggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  margin-left: auto;
+  color: var(--color-light-gold);
+  background: rgb(7 20 42 / 38%);
+  border: 1px solid rgb(232 203 106 / 30%);
+  border-radius: 0.7rem;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.balance-visibility-toggle:hover {
+  color: var(--color-darker-navy);
+  background: var(--color-light-gold);
+  border-color: var(--color-light-gold);
+}
+
+.balance-visibility-toggle:active {
+  transform: scale(0.96);
+}
+
+.balance-visibility-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.summary-amount,
+.report-value,
+.transaction-results strong,
+.category-breakdown-value,
+.comparison-metric strong,
+.insight-habit-value {
+  transition: opacity 180ms ease;
+}
+
 .summary-icon {
   display: grid;
   width: 38px;
@@ -942,6 +981,22 @@
 .chart-wrap {
   position: relative;
   width: 100%;
+}
+
+.chart-wrap.balances-hidden canvas {
+  visibility: hidden;
+}
+
+.chart-wrap.balances-hidden::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-light-gold);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  content: "••••••••";
 }
 
 .doughnut-chart-wrap {

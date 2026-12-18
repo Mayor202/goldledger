@@ -2,6 +2,7 @@
 import { getSettings, getTransactions } from "./store.js";
 import { formatMoney } from "./utils.js";
 import { analyzeSmartInsights } from "./insights.js";
+import { protectFinancialText } from "./balance-visibility.js";
 
 function makeInsightCard(item, currency) {
   const card = document.createElement("article");
@@ -18,7 +19,7 @@ function makeInsightCard(item, currency) {
   const title = document.createElement("h3");
   title.textContent = item.title;
   const message = document.createElement("p");
-  message.textContent = item.message;
+  message.textContent = protectFinancialText(item.message);
   content.append(title, message);
   card.append(iconWrap, content);
   return card;
@@ -47,10 +48,10 @@ function makeHabitCard(iconName, label, value, detail) {
   title.textContent = label;
   const mainValue = document.createElement("p");
   mainValue.className = "insight-habit-value";
-  mainValue.textContent = value;
+  mainValue.textContent = protectFinancialText(value);
   const caption = document.createElement("p");
   caption.className = "insight-habit-caption";
-  caption.textContent = detail;
+  caption.textContent = protectFinancialText(detail);
   card.append(icon, title, mainValue, caption);
   return card;
 }
@@ -71,13 +72,13 @@ function makeComparisonItem(label, current, previous, currency, type, change) {
   const name = document.createElement("p");
   name.textContent = label;
   const values = document.createElement("strong");
-  values.textContent = `${formatMoney(current, currency)} vs ${formatMoney(previous, currency)}`;
+  values.textContent = protectFinancialText(`${formatMoney(current, currency)} vs ${formatMoney(previous, currency)}`);
   const difference = document.createElement("small");
   if (change === null) {
     difference.textContent = "No prior amount to compare";
   } else {
     const direction = change > 0 ? "increase" : change < 0 ? "decrease" : "no change";
-    difference.textContent = `${Math.abs(change).toFixed(1)}% ${direction}`;
+    difference.textContent = protectFinancialText(`${Math.abs(change).toFixed(1)}% ${direction}`);
   }
   item.append(name, values, difference);
   return item;

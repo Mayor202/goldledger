@@ -18,6 +18,7 @@ import {
   percentChange,
 } from "./reports.js";
 import { drawCategoryChart, drawTrendChart } from "./charts.js";
+import { areBalancesVisible, formatBalance, HIDDEN_BALANCE_TEXT } from "./balance-visibility.js";
 
 const categoryById = new Map(
   [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((category) => [category.id, category]),
@@ -110,7 +111,7 @@ function setSummaryAmount(element, amount, currency, shouldAnimate, isBalance = 
 
   element.classList.toggle("negative", isBalance && amount < 0);
   if (!shouldAnimate) {
-    element.textContent = formatMoney(amount, currency);
+    element.textContent = formatBalance(amount, currency);
     return;
   }
 
@@ -119,7 +120,7 @@ function setSummaryAmount(element, amount, currency, shouldAnimate, isBalance = 
   const animateFrame = (now) => {
     const progress = Math.min((now - startedAt) / duration, 1);
     const easedProgress = 1 - (1 - progress) ** 3;
-    element.textContent = formatMoney(amount * easedProgress, currency);
+    element.textContent = formatBalance(amount * easedProgress, currency);
     if (progress < 1) {
       summaryAnimationFrames.set(element, requestAnimationFrame(animateFrame));
     } else {
@@ -127,7 +128,7 @@ function setSummaryAmount(element, amount, currency, shouldAnimate, isBalance = 
     }
   };
 
-  element.textContent = formatMoney(0, currency);
+  element.textContent = formatBalance(0, currency);
   summaryAnimationFrames.set(element, requestAnimationFrame(animateFrame));
 }
 
@@ -232,8 +233,8 @@ export function renderTransactions(options = DEFAULT_FILTERS) {
   const currency = getSettings().currency;
   document.querySelector("#transaction-results-count").textContent =
     `Showing ${visibleSummary.count} of ${allTransactions.length} transactions`;
-  document.querySelector("#transaction-results-income").textContent = formatMoney(visibleSummary.income, currency);
-  document.querySelector("#transaction-results-expenses").textContent = formatMoney(visibleSummary.expenses, currency);
+  document.querySelector("#transaction-results-income").textContent = formatBalance(visibleSummary.income, currency);
+  document.querySelector("#transaction-results-expenses").textContent = formatBalance(visibleSummary.expenses, currency);
 
   if (allTransactions.length === 0) {
     renderEmptyState(list);
@@ -356,14 +357,14 @@ export function renderReports(monthKey) {
 
   document.querySelector("#reports-month-label").textContent =
     new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
-  document.querySelector("#report-income").textContent = formatMoney(summary.income, settings.currency);
-  document.querySelector("#report-expenses").textContent = formatMoney(summary.expenses, settings.currency);
+  document.querySelector("#report-income").textContent = formatBalance(summary.income, settings.currency);
+  document.querySelector("#report-expenses").textContent = formatBalance(summary.expenses, settings.currency);
   const netElement = document.querySelector("#report-net");
-  netElement.textContent = formatMoney(summary.net, settings.currency);
+  netElement.textContent = formatBalance(summary.net, settings.currency);
   netElement.classList.toggle("negative", summary.net < 0);
   document.querySelector("#report-savings-rate").textContent =
-    summary.savingsRate === null ? "—" : `${summary.savingsRate.toFixed(1)}%`;
-  document.querySelector("#report-average-per-day").textContent = formatMoney(summary.averagePerDay, settings.currency);
+    summary.savingsRate === null ? "—" : areBalancesVisible() ? `${summary.savingsRate.toFixed(1)}%` : HIDDEN_BALANCE_TEXT;
+  document.querySelector("#report-average-per-day").textContent = formatBalance(summary.averagePerDay, settings.currency);
   setMonthlyComparison(
     document.querySelector("#report-income-change"),
     percentChange(summary.income, previousSummary.income),
@@ -373,11 +374,15 @@ export function renderReports(monthKey) {
     percentChange(summary.expenses, previousSummary.expenses),
     true,
   );
+  if (!areBalancesVisible()) {
+    document.querySelector("#report-income-change").textContent = HIDDEN_BALANCE_TEXT;
+    document.querySelector("#report-expenses-change").textContent = HIDDEN_BALANCE_TEXT;
+  }
 
   const biggestCategory = breakdown[0];
   document.querySelector("#report-biggest-category").textContent = biggestCategory?.label || "No spending";
   document.querySelector("#report-biggest-category-total").textContent = biggestCategory
-    ? formatMoney(biggestCategory.total, settings.currency)
+    ? formatBalance(biggestCategory.total, settings.currency)
     : "No expenses recorded";
 
   // This table exposes the bar-chart values as plain text for screen-reader users.
@@ -393,9 +398,9 @@ export function renderReports(monthKey) {
       year: "numeric",
     }).format(new Date(trendYear, trendMonth - 1, 1));
     const incomeCell = document.createElement("td");
-    incomeCell.textContent = formatMoney(monthData.income, settings.currency);
+    incomeCell.textContent = formatBalance(monthData.income, settings.currency);
     const expenseCell = document.createElement("td");
-    expenseCell.textContent = formatMoney(monthData.expenses, settings.currency);
+    expenseCell.textContent = formatBalance(monthData.expenses, settings.currency);
     row.append(monthCell, incomeCell, expenseCell);
     trendTableBody.append(row);
   });
@@ -414,9 +419,9 @@ export function renderReports(monthKey) {
     name.textContent = category.label;
     const value = document.createElement("span");
     value.className = "category-breakdown-value";
-    value.textContent = formatMoney(category.total, settings.currency);
+    value.textContent = formatBalance(category.total, settings.currency);
     const percent = document.createElement("small");
-    percent.textContent = `${category.percent.toFixed(1)}%`;
+    percent.textContent = areBalancesVisible() ? `${category.percent.toFixed(1)}%` : HIDDEN_BALANCE_TEXT;
     value.append(percent);
     item.append(dot, name, value);
     breakdownList.append(item);
@@ -429,6 +434,12 @@ export function renderReports(monthKey) {
   }
 
   document.querySelector("#reports-empty-state").hidden = summary.transactionCount > 0;
+  document.querySelectorAll(".chart-wrap").forEach((chartWrap) => {
+    chartWrap.classList.toggle("balances-hidden", !areBalancesVisible());
+    chartWrap.setAttribute("aria-label", areBalancesVisible()
+      ? "Chart displaying financial amounts"
+      : "Chart values hidden by balance privacy setting");
+  });
   drawCategoryChart(breakdown, settings.currency);
   drawTrendChart(trend, settings.currency);
 

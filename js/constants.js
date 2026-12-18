@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   transactionsBackup: "goldledger:transactions:backup",
   settings: "goldledger:settings",
   lastView: "goldledger:lastView",
+  balanceVisibility: "goldledger:balanceVisibility",
 };
 
 // Set practical limits so one malformed record cannot overwhelm the app.

@@ -10,6 +10,7 @@ import { resizeCharts } from "./charts.js";
 import { refreshSettingsForm } from "./settings.js";
 import { renderInsights } from "./insights-ui.js";
 import { checkStorageAvailability, loadData, saveData } from "./storage.js";
+import { areBalancesVisible, setBalancesVisible } from "./balance-visibility.js";
 
 // Start with a fresh copy so changing filters never edits the defaults.
 let currentFilters = { ...DEFAULT_FILTERS };
@@ -24,6 +25,7 @@ const views = document.querySelectorAll(".view");
 const savedView = loadData(STORAGE_KEYS.lastView, "dashboard");
 const storageNotice = document.querySelector("#storage-notice");
 const storageNoticeMessage = document.querySelector("#storage-notice-message");
+const balanceVisibilityButton = document.querySelector("#balance-visibility-toggle");
 
 // Storage failures are visible, but do not prevent the app from working this session.
 function showStorageNotice(message) {
@@ -42,6 +44,42 @@ window.addEventListener("goldledger:storage-error", (event) => {
 if (!checkStorageAvailability()) {
   showStorageNotice("Your browser is blocking storage. Your data will not be saved after you close this page.");
 }
+
+// Keep the eye icon and accessible label in sync with the saved privacy preference.
+function updateBalanceVisibilityControl() {
+  const isVisible = areBalancesVisible();
+  const label = isVisible ? "Hide balances" : "Show balances";
+  balanceVisibilityButton.setAttribute("aria-label", label);
+  balanceVisibilityButton.title = label;
+  balanceVisibilityButton.setAttribute("aria-pressed", String(isVisible));
+  balanceVisibilityButton.replaceChildren();
+  const icon = document.createElement("i");
+  icon.setAttribute("data-lucide", isVisible ? "eye" : "eye-off");
+  icon.setAttribute("aria-hidden", "true");
+  balanceVisibilityButton.append(icon);
+  if (globalThis.lucide && typeof globalThis.lucide.createIcons === "function") {
+    globalThis.lucide.createIcons();
+  }
+}
+
+function redrawFinancialDisplays() {
+  renderTransactions(currentFilters);
+  renderDashboard();
+  if (document.querySelector("#view-reports").classList.contains("active")) {
+    renderReports(selectedReportMonth);
+    requestAnimationFrame(resizeCharts);
+  }
+  if (document.querySelector("#view-insights").classList.contains("active")) {
+    renderInsights(selectedInsightMonth);
+  }
+}
+
+balanceVisibilityButton.addEventListener("click", () => {
+  setBalancesVisible(!areBalancesVisible());
+  updateBalanceVisibilityControl();
+  redrawFinancialDisplays();
+});
+updateBalanceVisibilityControl();
 
 // Check that a saved page still has a matching button before using it.
 function viewExists(viewName) {
@@ -227,6 +265,14 @@ document.querySelector("#dashboard-recent-list").addEventListener("click", (even
 
 // Refresh from safe storage helpers when another tab edits GoldLedger records.
 window.addEventListener("storage", (event) => {
+  if (event.key === STORAGE_KEYS.balanceVisibility) {
+    const savedVisibility = loadData(STORAGE_KEYS.balanceVisibility, true);
+    setBalancesVisible(savedVisibility !== false, false);
+    updateBalanceVisibilityControl();
+    redrawFinancialDisplays();
+    showStorageNotice("Balance visibility updated from another tab");
+    return;
+  }
   if (event.key !== STORAGE_KEYS.transactions && event.key !== STORAGE_KEYS.settings) {
     return;
   }
