@@ -51,7 +51,7 @@ function updateBalanceVisibilityControl() {
   const label = isVisible ? "Hide balances" : "Show balances";
   balanceVisibilityButton.setAttribute("aria-label", label);
   balanceVisibilityButton.title = label;
-  balanceVisibilityButton.setAttribute("aria-pressed", String(isVisible));
+  balanceVisibilityButton.setAttribute("aria-pressed", String(!isVisible));
   balanceVisibilityButton.replaceChildren();
   const icon = document.createElement("i");
   icon.setAttribute("data-lucide", isVisible ? "eye" : "eye-off");
