@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GoldLedger personal expense tracker">
+  <title>GoldLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <aside class="storage-notice" id="storage-notice" role="status" aria-live="polite" hidden>
+    <span id="storage-notice-message"></span>
+    <button class="storage-notice-dismiss" id="storage-notice-dismiss" type="button" aria-label="Dismiss storage notice">×</button>
+  </aside>
+  <nav class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="#view-dashboard" aria-label="GoldLedger home">GoldLedger</a>
+    <div class="nav-buttons" role="group" aria-label="Choose a page">
+      <button class="nav-button active" type="button" data-view="dashboard" aria-controls="view-dashboard" aria-current="page">Dashboard</button>
+      <button class="nav-button" type="button" data-view="transactions" aria-controls="view-transactions">Transactions</button>
+      <button class="nav-button" type="button" data-view="reports" aria-controls="view-reports">Reports</button>
+      <button class="nav-button" type="button" data-view="insights" aria-controls="view-insights">Insights</button>
+      <button class="nav-button" type="button" data-view="settings" aria-controls="view-settings">Settings</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="main-content">
+    <section class="view active" id="view-dashboard" aria-labelledby="dashboard-heading">
+      <header class="dashboard-welcome">
+        <div>
+          <p class="dashboard-greeting">Welcome back<span id="dashboard-user-name"></span></p>
+          <h1 id="dashboard-heading">Your money at a glance</h1>
+        </div>
+        <p class="dashboard-today" id="dashboard-today"></p>
+      </header>
+
+      <div class="dashboard-summary" aria-label="Money summary">
+        <article class="summary-card balance-card">
+          <div class="summary-card-heading">
+            <span class="summary-icon"><i data-lucide="wallet" aria-hidden="true"></i></span>
+            <span class="summary-label">Total balance</span>
+          </div>
+          <p class="summary-amount" id="dashboard-balance" aria-live="polite">—</p>
+          <p class="summary-caption">All time</p>
+        </article>
+        <article class="summary-card income-card">
+          <div class="summary-card-heading">
+            <span class="summary-icon"><i data-lucide="trending-up" aria-hidden="true"></i></span>
+            <span class="summary-label">Income this month</span>
+          </div>
+          <p class="summary-amount" id="dashboard-income" aria-live="polite">—</p>
+          <p class="summary-caption" id="dashboard-month-income-caption"></p>
+        </article>
+        <article class="summary-card expense-card">
+          <div class="summary-card-heading">
+            <span class="summary-icon"><i data-lucide="trending-down" aria-hidden="true"></i></span>
+            <span class="summary-label">Expenses this month</span>
+          </div>
+          <p class="summary-amount" id="dashboard-expenses" aria-live="polite">—</p>
+          <p class="summary-caption" id="dashboard-month-expense-caption"></p>
+        </article>
+      </div>
+
+      <section class="dashboard-recent-card" aria-labelledby="recent-transactions-heading">
+        <div class="recent-card-heading">
+          <div>
+            <p class="eyebrow">YOUR ACTIVITY</p>
+            <h2 id="recent-transactions-heading">Recent transactions</h2>
+          </div>
+          <button class="button button-secondary view-all-button" id="dashboard-view-all" type="button">View all</button>
+        </div>
+        <div class="recent-transaction-list" id="dashboard-recent-list" aria-live="polite"></div>
+      </section>
+    </section>
+    <section class="view" id="view-transactions" aria-labelledby="transactions-heading">
+      <div class="transactions-heading">
+        <div>
+          <h1 id="transactions-heading">Transactions</h1>
+          <p>Keep track of the money coming in and going out.</p>
+        </div>
+        <button class="button button-primary" id="add-transaction-button" type="button">
+          <i data-lucide="plus" aria-hidden="true"></i>
+          <span>Add transaction</span>
+        </button>
+      </div>
+      <div class="transaction-filters" aria-label="Filter transactions">
+        <div class="filter-search-field">
+          <label for="transaction-search">Search</label>
+          <div class="filter-search-input">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="transaction-search" type="search" placeholder="Search notes or categories" autocomplete="off">
+          </div>
+        </div>
+        <div class="filter-field">
+          <label for="transaction-type-filter">Type</label>
+          <select id="transaction-type-filter">
+            <option value="all">All</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="transaction-category-filter">Category</label>
+          <select id="transaction-category-filter">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="transaction-month-filter">Month</label>
+          <input id="transaction-month-filter" type="month">
+        </div>
+        <div class="filter-field">
+          <label for="transaction-sort-filter">Sort</label>
+          <select id="transaction-sort-filter">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="highest">Highest amount</option>
+            <option value="lowest">Lowest amount</option>
+          </select>
+        </div>
+        <button class="button button-secondary clear-filters-button" id="clear-transaction-filters" type="button">Clear filters</button>
+      </div>
+      <div class="transaction-results" id="transaction-results" aria-live="polite">
+        <p id="transaction-results-count">Showing 0 of 0 transactions</p>
+        <p><span>Income: </span><strong id="transaction-results-income">—</strong><span> · Expenses: </span><strong id="transaction-results-expenses">—</strong></p>
+      </div>
+      <div class="transaction-list" id="transaction-list" aria-live="polite" aria-label="Transaction history"></div>
+    </section>
+    <section class="view" id="view-reports" aria-labelledby="reports-heading">
+      <header class="reports-header">
+        <div>
+          <p class="eyebrow">YOUR MONEY, MADE CLEAR</p>
+          <h1 id="reports-heading">Monthly reports</h1>
+        </div>
+        <div class="month-switcher" aria-label="Choose report month">
+          <button class="month-arrow" id="reports-previous-month" type="button" aria-label="Previous month">
+            <i data-lucide="chevron-left" aria-hidden="true"></i>
+          </button>
+          <p id="reports-month-label" aria-live="polite"></p>
+          <button class="month-arrow" id="reports-next-month" type="button" aria-label="Next month">
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <p class="reports-empty empty-state" id="reports-empty-state" hidden>No transactions for this month yet. Add transactions to see your monthly report.</p>
+
+      <div class="report-summary-grid" aria-label="Monthly summary">
+        <article class="report-summary-card report-income-card">
+          <div class="report-card-title"><i data-lucide="trending-up" aria-hidden="true"></i><h2>Income</h2></div>
+          <p class="report-value" id="report-income">—</p>
+          <p class="month-comparison" id="report-income-change"></p>
+        </article>
+        <article class="report-summary-card report-expense-card">
+          <div class="report-card-title"><i data-lucide="trending-down" aria-hidden="true"></i><h2>Expenses</h2></div>
+          <p class="report-value" id="report-expenses">—</p>
+          <p class="month-comparison" id="report-expenses-change"></p>
+        </article>
+        <article class="report-summary-card">
+          <div class="report-card-title"><i data-lucide="scale" aria-hidden="true"></i><h2>Net savings</h2></div>
+          <p class="report-value" id="report-net">—</p>
+          <p class="report-card-caption">Income minus expenses</p>
+        </article>
+        <article class="report-summary-card">
+          <div class="report-card-title"><i data-lucide="piggy-bank" aria-hidden="true"></i><h2>Savings rate</h2></div>
+          <p class="report-value" id="report-savings-rate">—</p>
+          <p class="report-card-caption">Of this month's income</p>
+        </article>
+        <article class="report-summary-card">
+          <div class="report-card-title"><i data-lucide="calendar-days" aria-hidden="true"></i><h2>Average spend per day</h2></div>
+          <p class="report-value" id="report-average-per-day">—</p>
+          <p class="report-card-caption">Based on days elapsed in month</p>
+        </article>
+        <article class="report-summary-card">
+          <div class="report-card-title"><i data-lucide="badge-dollar-sign" aria-hidden="true"></i><h2>Biggest spending category</h2></div>
+          <p class="report-value report-category-value" id="report-biggest-category">No spending</p>
+          <p class="report-card-caption" id="report-biggest-category-total"></p>
+        </article>
+      </div>
+
+      <div class="report-chart-grid">
+        <section class="report-chart-card category-chart-card" aria-labelledby="category-chart-heading">
+          <div class="report-section-heading">
+            <div>
+              <p class="eyebrow">WHERE IT GOES</p>
+              <h2 id="category-chart-heading">Spending by category</h2>
+            </div>
+          </div>
+          <div class="category-chart-content">
+            <div class="chart-wrap doughnut-chart-wrap">
+              <canvas id="category-chart" aria-label="Doughnut chart showing spending by category"></canvas>
+            </div>
+            <ul class="category-breakdown-list" id="category-breakdown-list" aria-label="Spending by category details"></ul>
+          </div>
+        </section>
+        <section class="report-chart-card trend-chart-card" aria-labelledby="trend-chart-heading">
+          <div class="report-section-heading">
+            <div>
+              <p class="eyebrow">THE BIG PICTURE</p>
+              <h2 id="trend-chart-heading">Income vs expenses</h2>
+            </div>
+          </div>
+          <div class="chart-wrap trend-chart-wrap">
+            <canvas id="trend-chart" aria-label="Grouped bar chart comparing income and expenses across six months"></canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="view-insights" aria-labelledby="insights-heading">
+      <header class="insights-page-header">
+        <div>
+          <p class="eyebrow">THOUGHTFUL, DATA-BASED OBSERVATIONS</p>
+          <h1 id="insights-heading">Smart Money Insights</h1>
+          <p id="insights-period-caption">Insights based on your saved transactions.</p>
+        </div>
+        <label class="insights-month-field" for="insights-month">Review month
+          <input id="insights-month" type="month">
+        </label>
+      </header>
+
+      <p class="insights-status insights-loading" id="insights-loading" role="status" hidden>Preparing your insights…</p>
+      <p class="insights-status insights-error" id="insights-error" role="alert" hidden></p>
+      <section class="insights-empty empty-state" id="insights-empty" aria-labelledby="insights-empty-heading" hidden>
+        <span class="empty-state-icon"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
+        <h2 id="insights-empty-heading">Your insights will grow with your history</h2>
+        <p>Add a few income and expense entries to see patterns based on your own activity.</p>
+        <button class="button button-primary" id="insights-add-transaction" type="button">
+          <i data-lucide="plus" aria-hidden="true"></i><span>Add a transaction</span>
+        </button>
+      </section>
+      <div class="insights-content" id="insights-content" hidden>
+        <p class="insights-comparison-note" id="insights-comparison-note"></p>
+        <section class="insight-panel alert-panel" aria-labelledby="insights-alert-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="bell-ring" aria-hidden="true"></i></span><div><h2 id="insights-alert-heading">Spending alerts</h2><p>Only notable patterns from your recorded activity.</p></div></div>
+          <div class="insight-card-grid" id="insights-alerts"></div>
+        </section>
+        <section class="insight-panel" aria-labelledby="insights-habits-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="scan-search" aria-hidden="true"></i></span><div><h2 id="insights-habits-heading">Spending habits</h2><p>Patterns found in the selected month.</p></div></div>
+          <div class="insight-stat-grid" id="insights-habits"></div>
+        </section>
+        <section class="insight-panel" aria-labelledby="insights-observations-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="scan-eye" aria-hidden="true"></i></span><div><h2 id="insights-observations-heading">What stands out</h2><p>Observations supported by the transactions on record.</p></div></div>
+          <div class="insight-card-grid" id="insights-observations"></div>
+        </section>
+        <section class="insight-panel" aria-labelledby="insights-comparison-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="arrow-left-right" aria-hidden="true"></i></span><div><h2 id="insights-comparison-heading">Monthly comparison</h2><p id="insights-comparison-title"></p></div></div>
+          <div class="insight-comparison-summary" id="insights-comparison-summary"></div>
+          <div class="insight-card-grid" id="insights-category-changes"></div>
+        </section>
+        <section class="insight-panel" aria-labelledby="insights-opportunities-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><div><h2 id="insights-opportunities-heading">Saving opportunities</h2><p>Gentle places you may choose to review.</p></div></div>
+          <div class="insight-card-grid" id="insights-opportunities"></div>
+        </section>
+        <section class="insight-panel recommendation-panel" aria-labelledby="insights-recommendations-heading">
+          <div class="insight-panel-heading"><span class="insight-panel-icon"><i data-lucide="lightbulb" aria-hidden="true"></i></span><div><h2 id="insights-recommendations-heading">Practical next steps</h2><p>Suggestions based on the entries you recorded.</p></div></div>
+          <div class="insight-card-grid" id="insights-recommendations"></div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="view-settings" aria-labelledby="settings-heading">
+      <header class="settings-page-heading">
+        <div>
+          <p class="eyebrow">MAKE IT YOURS</p>
+          <h1 id="settings-heading">Settings</h1>
+          <p>Manage your profile, currency, and saved data.</p>
+        </div>
+      </header>
+
+      <p class="settings-notice" id="settings-notice" role="status" aria-live="polite"></p>
+
+      <div class="settings-grid">
+        <section class="settings-card" aria-labelledby="profile-settings-heading">
+          <div class="settings-card-heading">
+            <span class="settings-icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="profile-settings-heading">Personal profile</h2>
+              <p>Your name appears in your welcome message.</p>
+            </div>
+          </div>
+          <form id="profile-settings-form" class="settings-form">
+            <label for="settings-full-name">Full name</label>
+            <input id="settings-full-name" name="userName" type="text" maxlength="40" autocomplete="name" placeholder="Enter your name">
+            <button class="button button-primary" type="submit">Save profile</button>
+          </form>
+        </section>
+
+        <section class="settings-card" aria-labelledby="currency-settings-heading">
+          <div class="settings-card-heading">
+            <span class="settings-icon"><i data-lucide="coins" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="currency-settings-heading">Display currency</h2>
+              <p>Amounts are reformatted only; no exchange conversion is performed.</p>
+            </div>
+          </div>
+          <form id="currency-settings-form" class="settings-form">
+            <label for="settings-currency">Preferred currency</label>
+            <select id="settings-currency" name="currency">
+              <option value="NGN">Nigerian Naira (₦)</option>
+              <option value="USD">US Dollar ($)</option>
+              <option value="GBP">British Pound (£)</option>
+              <option value="EUR">Euro (€)</option>
+            </select>
+            <label for="settings-monthly-budget">Monthly spending target <span class="optional-label">(optional)</span></label>
+            <input id="settings-monthly-budget" name="monthlyBudget" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" placeholder="No target set">
+            <button class="button button-primary" type="submit">Save preferences</button>
+          </form>
+        </section>
+
+        <section class="settings-card settings-data-card" aria-labelledby="backup-settings-heading">
+          <div class="settings-card-heading">
+            <span class="settings-icon"><i data-lucide="database-backup" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="backup-settings-heading">Data backup</h2>
+              <p>Save a portable copy of your transactions and preferences, or restore a previous backup.</p>
+            </div>
+          </div>
+          <div class="settings-action-row">
+            <button class="button button-primary" id="export-backup-button" type="button">
+              <i data-lucide="download" aria-hidden="true"></i><span>Export Backup</span>
+            </button>
+            <button class="button button-secondary" id="import-backup-button" type="button">
+              <i data-lucide="upload" aria-hidden="true"></i><span>Import Backup</span>
+            </button>
+            <input id="backup-file-input" type="file" accept=".json,application/json" hidden>
+          </div>
+        </section>
+
+        <section class="settings-card destructive-settings-card" aria-labelledby="clear-data-heading">
+          <div class="settings-card-heading">
+            <span class="settings-icon destructive-settings-icon"><i data-lucide="triangle-alert" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="clear-data-heading">Clear all data</h2>
+              <p>This permanently removes your saved financial records and profile preferences from this browser.</p>
+            </div>
+          </div>
+          <button class="button button-danger" id="open-clear-data-button" type="button">Clear all data</button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- This dialog is used for both adding a new transaction and editing one. -->
+  <dialog class="app-dialog" id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+    <form class="dialog-card" id="transaction-form" novalidate>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">TRANSACTION DETAILS</p>
+          <h2 id="transaction-dialog-title">Add transaction</h2>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close-transaction aria-label="Close dialog">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <fieldset class="type-toggle" aria-label="Transaction type">
+        <legend class="field-label">Type</legend>
+        <button class="type-option selected" type="button" data-transaction-type="expense" aria-pressed="true">Expense</button>
+        <button class="type-option" type="button" data-transaction-type="income" aria-pressed="false">Income</button>
+      </fieldset>
+
+      <div class="form-field">
+        <label class="field-label" for="transaction-amount">Amount</label>
+        <div class="input-with-symbol">
+          <span id="transaction-currency-symbol" aria-hidden="true"></span>
+          <input id="transaction-amount" name="amount" type="number" min="0.01" max="1000000000" step="0.01" inputmode="decimal" placeholder="0.00" required>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="transaction-category">Category</label>
+        <select id="transaction-category" name="category" required></select>
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="transaction-date">Date</label>
+        <input id="transaction-date" name="date" type="date" required>
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="transaction-note">Note <span class="optional-label">(optional)</span></label>
+        <input id="transaction-note" name="note" type="text" maxlength="120" placeholder="What was this for?">
+      </div>
+
+      <p class="form-error" id="transaction-error" role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close-transaction>Cancel</button>
+        <button class="button button-primary" type="submit">Save transaction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ask for confirmation before removing a transaction permanently. -->
+  <dialog class="app-dialog" id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <div class="dialog-card delete-card">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PLEASE CONFIRM</p>
+          <h2 id="delete-dialog-title">Delete transaction?</h2>
+        </div>
+      </div>
+      <p class="delete-message">This transaction will be permanently removed from your history.</p>
+      <p class="form-error" id="delete-error" role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-cancel-delete>Cancel</button>
+        <button class="button button-danger" type="button" data-confirm-delete>Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Replacing data always requires a second, explicit confirmation. -->
+  <dialog class="app-dialog" id="restore-dialog" aria-labelledby="restore-dialog-title">
+    <div class="dialog-card delete-card">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">RESTORE BACKUP</p>
+          <h2 id="restore-dialog-title">Replace existing data?</h2>
+        </div>
+      </div>
+      <p class="delete-message">This will replace all current transactions and profile preferences with the backup. Export a backup first if you may need your current data.</p>
+      <p class="restore-summary" id="restore-summary" aria-live="polite"></p>
+      <p class="form-error" id="restore-error" role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-cancel-restore>Cancel</button>
+        <button class="button button-primary" type="button" data-confirm-restore>Replace data</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Require a deliberate acknowledgement before clearing stored records. -->
+  <dialog class="app-dialog" id="clear-data-dialog" aria-labelledby="clear-data-dialog-title">
+    <div class="dialog-card delete-card">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PERMANENT ACTION</p>
+          <h2 id="clear-data-dialog-title">Clear all GoldLedger data?</h2>
+        </div>
+      </div>
+      <p class="delete-message">All transactions, your name, and currency preference will be permanently removed from this browser. This cannot be undone.</p>
+      <label class="confirm-check-label" for="confirm-clear-data">
+        <input id="confirm-clear-data" type="checkbox">
+        <span>I understand this will permanently delete my GoldLedger data.</span>
+      </label>
+      <p class="form-error" id="clear-data-error" role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-cancel-clear>Cancel</button>
+        <button class="button button-danger" id="confirm-clear-data-button" type="button" disabled>Delete everything</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

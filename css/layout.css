@@ -1,0 +1,127 @@
+/* Keep navigation on the left and page content on the right on larger screens. */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  display: flex;
+  width: 250px;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem 1.25rem;
+  background: var(--color-darker-navy);
+  border-right: 1px solid var(--color-border);
+}
+
+.brand {
+  color: var(--color-gold);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.nav-buttons {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nav-button {
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.nav-button:hover {
+  color: var(--color-text);
+  background: var(--color-card-navy);
+}
+
+.nav-button.active {
+  color: var(--color-gold);
+  background: var(--color-card-navy);
+  border-color: var(--color-border);
+}
+
+.main-content {
+  min-height: 100vh;
+  margin-left: 250px;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+
+/* Hide inactive pages; gently animate the selected page into view. */
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+  animation: fade-in 300ms ease both;
+}
+
+.view h1 {
+  margin-bottom: 0.75rem;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* On small screens, move the navigation to a bar along the bottom. */
+@media (max-width: 767px) {
+  .sidebar {
+    inset: auto 0 0;
+    width: auto;
+    padding: 0.5rem max(0.5rem, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--color-border);
+    border-right: 0;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .nav-buttons {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .nav-button {
+    min-height: 44px;
+    padding: 0.5rem 0.25rem;
+    border-radius: 0.6rem;
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .main-content {
+    min-height: 100vh;
+    margin-left: 0;
+    padding: 2rem 1.25rem calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Honor the device setting for people who prefer less animation. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
